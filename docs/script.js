@@ -34,11 +34,6 @@ function shuffled(list) {
 }
 
 function isHomepageHeroItem(item) {
-  const text = `${item.title || ""} ${item.group || ""}`.toLowerCase();
-  if (item.category === "cards" || item.category === "scenes") {
-    return !text.includes("产品图") && !text.includes("product");
-  }
-
   return true;
 }
 
@@ -274,12 +269,15 @@ function renderWorks(category) {
     frame.className = "work-media-frame";
     frame.appendChild(mediaElement(item, "work-media"));
 
-    const copy = document.createElement("span");
-    copy.className = "work-copy";
-    copy.innerHTML = `<strong>${workDisplayTitle(item)}</strong>`;
-
-    button.append(frame, copy);
-    button.addEventListener("click", () => openMedia(item, category));
+    button.setAttribute("aria-label", workDisplayTitle(item));
+    button.append(frame);
+    button.addEventListener("click", () => {
+      if (item.link) {
+        window.open(item.link, "_blank", "noopener,noreferrer");
+        return;
+      }
+      openMedia(item, category);
+    });
     worksGallery.appendChild(button);
 
     const video = button.querySelector("video");
@@ -300,7 +298,7 @@ function showCategory(categoryId) {
   homeView.hidden = true;
   categoryView.hidden = false;
   categoryTitle.textContent = category.title;
-  categoryCount.textContent = `${category.items.length} 件作品`;
+  if (categoryCount) categoryCount.textContent = "";
   renderCategoryTabs();
   renderWorks(category);
   window.history.replaceState(null, "", `#works/${category.id}`);
