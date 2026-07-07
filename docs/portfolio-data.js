@@ -14,10 +14,10 @@ window.PORTFOLIO_DATA = {
           "category": "ip",
           "categoryTitle": "IP 设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/ip/001-ip.png",
+          "ext": "webp",
+          "src": "portfolio-media/ip/001-ip.webp",
           "motion": "ipPop",
-          "size": 168981
+          "size": 134204
         },
         {
           "id": "ip-02",
@@ -26,10 +26,10 @@ window.PORTFOLIO_DATA = {
           "category": "ip",
           "categoryTitle": "IP 设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/ip/002-ip.png",
+          "ext": "webp",
+          "src": "portfolio-media/ip/002-ip.webp",
           "motion": "ipPop",
-          "size": 154437
+          "size": 118250
         },
         {
           "id": "ip-03",
@@ -38,10 +38,10 @@ window.PORTFOLIO_DATA = {
           "category": "ip",
           "categoryTitle": "IP 设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/ip/003-ip.png",
+          "ext": "webp",
+          "src": "portfolio-media/ip/003-ip.webp",
           "motion": "ipPop",
-          "size": 176839
+          "size": 142924
         },
         {
           "id": "ip-04",
@@ -50,10 +50,10 @@ window.PORTFOLIO_DATA = {
           "category": "ip",
           "categoryTitle": "IP 设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/ip/004-ip.png",
+          "ext": "webp",
+          "src": "portfolio-media/ip/004-ip.webp",
           "motion": "ipPop",
-          "size": 156227
+          "size": 120198
         }
       ]
     },
@@ -70,10 +70,10 @@ window.PORTFOLIO_DATA = {
           "category": "package",
           "categoryTitle": "包装设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/package/001-package.png",
+          "ext": "webp",
+          "src": "portfolio-media/package/001-package.webp",
           "motion": "packageFold",
-          "size": 336348
+          "size": 41170
         },
         {
           "id": "package-02",
@@ -82,10 +82,10 @@ window.PORTFOLIO_DATA = {
           "category": "package",
           "categoryTitle": "包装设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/package/002-package.png",
+          "ext": "webp",
+          "src": "portfolio-media/package/002-package.webp",
           "motion": "packageFold",
-          "size": 309509
+          "size": 37380
         },
         {
           "id": "package-03",
@@ -94,10 +94,10 @@ window.PORTFOLIO_DATA = {
           "category": "package",
           "categoryTitle": "包装设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/package/003-package.png",
+          "ext": "webp",
+          "src": "portfolio-media/package/003-package.webp",
           "motion": "packageFold",
-          "size": 379101
+          "size": 42428
         },
         {
           "id": "package-04",
@@ -106,10 +106,10 @@ window.PORTFOLIO_DATA = {
           "category": "package",
           "categoryTitle": "包装设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/package/004-package.png",
+          "ext": "webp",
+          "src": "portfolio-media/package/004-package.webp",
           "motion": "packageFold",
-          "size": 822820
+          "size": 54260
         },
         {
           "id": "package-05",
@@ -118,10 +118,10 @@ window.PORTFOLIO_DATA = {
           "category": "package",
           "categoryTitle": "包装设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/package/005-package.png",
+          "ext": "webp",
+          "src": "portfolio-media/package/005-package.webp",
           "motion": "packageFold",
-          "size": 758117
+          "size": 53764
         },
         {
           "id": "package-06",
@@ -130,10 +130,10 @@ window.PORTFOLIO_DATA = {
           "category": "package",
           "categoryTitle": "包装设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/package/006-package.png",
+          "ext": "webp",
+          "src": "portfolio-media/package/006-package.webp",
           "motion": "packageFold",
-          "size": 856321
+          "size": 55066
         }
       ]
     },
@@ -150,10 +150,10 @@ window.PORTFOLIO_DATA = {
           "category": "creative",
           "categoryTitle": "文创设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/creative/001-creative.png",
+          "ext": "webp",
+          "src": "portfolio-media/creative/001-creative.webp",
           "motion": "paperRise",
-          "size": 20226935
+          "size": 123504
         },
         {
           "id": "creative-02",
@@ -162,10 +162,10 @@ window.PORTFOLIO_DATA = {
           "category": "creative",
           "categoryTitle": "文创设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/creative/002-creative.png",
+          "ext": "webp",
+          "src": "portfolio-media/creative/002-creative.webp",
           "motion": "paperRise",
-          "size": 394538
+          "size": 64932
         },
         {
           "id": "creative-03",
@@ -174,10 +174,10 @@ window.PORTFOLIO_DATA = {
           "category": "creative",
           "categoryTitle": "文创设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/creative/003-creative.png",
+          "ext": "webp",
+          "src": "portfolio-media/creative/003-creative.webp",
           "motion": "paperRise",
-          "size": 697909
+          "size": 100716
         },
         {
           "id": "creative-04",
@@ -186,10 +186,10 @@ window.PORTFOLIO_DATA = {
           "category": "creative",
           "categoryTitle": "文创设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/creative/004-creative.png",
+          "ext": "webp",
+          "src": "portfolio-media/creative/004-creative.webp",
           "motion": "paperRise",
-          "size": 315543
+          "size": 69866
         }
       ]
     },
@@ -206,10 +206,10 @@ window.PORTFOLIO_DATA = {
           "category": "poster",
           "categoryTitle": "海报设计",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/poster/001-poster.png",
+          "ext": "webp",
+          "src": "portfolio-media/poster/001-poster.webp",
           "motion": "posterSlide",
-          "size": 2086691
+          "size": 91866
         },
         {
           "id": "poster-02",
@@ -218,10 +218,10 @@ window.PORTFOLIO_DATA = {
           "category": "poster",
           "categoryTitle": "海报设计",
           "type": "image",
-          "ext": "jpg",
-          "src": "portfolio-media/poster/002-poster.jpg",
+          "ext": "webp",
+          "src": "portfolio-media/poster/002-poster.webp",
           "motion": "posterSlide",
-          "size": 4252126
+          "size": 98832
         }
       ]
     },
@@ -238,10 +238,10 @@ window.PORTFOLIO_DATA = {
           "category": "ui",
           "categoryTitle": "UI 交互作品",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/ui/001-ui.png",
+          "ext": "webp",
+          "src": "portfolio-media/ui/001-ui.webp",
           "motion": "uiStack",
-          "size": 2452999
+          "size": 131624
         },
         {
           "id": "ui-02",
@@ -250,10 +250,10 @@ window.PORTFOLIO_DATA = {
           "category": "ui",
           "categoryTitle": "UI 交互作品",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/ui/002-ui.png",
+          "ext": "webp",
+          "src": "portfolio-media/ui/002-ui.webp",
           "motion": "uiStack",
-          "size": 4388674
+          "size": 135588
         }
       ]
     },
@@ -273,8 +273,10 @@ window.PORTFOLIO_DATA = {
           "ext": "mp4",
           "src": "portfolio-media/web/001-web.mp4",
           "motion": "webScan",
-          "size": 64975545,
-          "link": "https://hkhai763hk-pixel.github.io/solar-360-panorama/"
+          "size": 310313,
+          "link": "https://hkhai763hk-pixel.github.io/solar-360-panorama/",
+          "poster": "portfolio-media/web/001-web-poster.webp",
+          "posterSize": 10954
         }
       ]
     },
@@ -294,7 +296,9 @@ window.PORTFOLIO_DATA = {
           "ext": "mp4",
           "src": "portfolio-media/editing/001-editing.mp4",
           "motion": "videoCut",
-          "size": 104315961
+          "size": 616837,
+          "poster": "portfolio-media/editing/001-editing-poster.webp",
+          "posterSize": 36694
         },
         {
           "id": "editing-02",
@@ -306,7 +310,9 @@ window.PORTFOLIO_DATA = {
           "ext": "mp4",
           "src": "portfolio-media/editing/002-editing.mp4",
           "motion": "videoCut",
-          "size": 153443371
+          "size": 985362,
+          "poster": "portfolio-media/editing/002-editing-poster.webp",
+          "posterSize": 20304
         },
         {
           "id": "editing-03",
@@ -318,7 +324,9 @@ window.PORTFOLIO_DATA = {
           "ext": "mp4",
           "src": "portfolio-media/editing/003-editing.mp4",
           "motion": "videoCut",
-          "size": 190149191
+          "size": 452398,
+          "poster": "portfolio-media/editing/003-editing-poster.webp",
+          "posterSize": 18722
         }
       ]
     },
@@ -338,7 +346,9 @@ window.PORTFOLIO_DATA = {
           "ext": "mp4",
           "src": "portfolio-media/modeling/001-modeling.mp4",
           "motion": "modelOrbit",
-          "size": 21411256
+          "size": 154726,
+          "poster": "portfolio-media/modeling/001-modeling-poster.webp",
+          "posterSize": 14784
         },
         {
           "id": "modeling-02",
@@ -350,7 +360,9 @@ window.PORTFOLIO_DATA = {
           "ext": "mp4",
           "src": "portfolio-media/modeling/002-modeling.mp4",
           "motion": "modelOrbit",
-          "size": 25120351
+          "size": 147154,
+          "poster": "portfolio-media/modeling/002-modeling-poster.webp",
+          "posterSize": 15940
         },
         {
           "id": "modeling-03",
@@ -362,7 +374,9 @@ window.PORTFOLIO_DATA = {
           "ext": "mp4",
           "src": "portfolio-media/modeling/003-modeling.mp4",
           "motion": "modelOrbit",
-          "size": 13208825
+          "size": 110747,
+          "poster": "portfolio-media/modeling/003-modeling-poster.webp",
+          "posterSize": 16574
         },
         {
           "id": "modeling-04",
@@ -374,7 +388,9 @@ window.PORTFOLIO_DATA = {
           "ext": "mp4",
           "src": "portfolio-media/modeling/004-modeling.mp4",
           "motion": "modelOrbit",
-          "size": 7879211
+          "size": 54505,
+          "poster": "portfolio-media/modeling/004-modeling-poster.webp",
+          "posterSize": 15976
         },
         {
           "id": "modeling-05",
@@ -383,10 +399,10 @@ window.PORTFOLIO_DATA = {
           "category": "modeling",
           "categoryTitle": "建模作品",
           "type": "image",
-          "ext": "png",
-          "src": "portfolio-media/modeling/005-modeling.png",
+          "ext": "webp",
+          "src": "portfolio-media/modeling/005-modeling.webp",
           "motion": "modelOrbit",
-          "size": 7007101
+          "size": 165670
         }
       ]
     }

@@ -20,6 +20,20 @@ let lastHeroId = "";
 let lastHeroSrc = "";
 let heroRenderToken = 0;
 let heroLoading = false;
+const lazyVideoObserver = "IntersectionObserver" in window
+  ? new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const video = entry.target;
+        if (!entry.isIntersecting) return;
+        if (video.dataset.src && !video.src) {
+          video.src = video.dataset.src;
+          video.load();
+        }
+        video.play().catch(() => {});
+        lazyVideoObserver.unobserve(video);
+      });
+    }, { rootMargin: "320px 0px", threshold: 0.01 })
+  : null;
 
 function clamp(value, min = 0, max = 1) {
   return Math.min(Math.max(value, min), max);
@@ -83,12 +97,17 @@ function mediaElement(item, className = "") {
   if (item.type === "video") {
     const video = document.createElement("video");
     video.className = className;
-    video.src = item.src;
+    if (item.poster) video.poster = item.poster;
+    if (className.includes("dialog-media")) {
+      video.src = item.src;
+    } else {
+      video.dataset.src = item.src;
+    }
     video.muted = true;
     video.loop = true;
     video.playsInline = true;
-    video.autoplay = true;
-    video.preload = "auto";
+    video.autoplay = false;
+    video.preload = className.includes("dialog-media") ? "metadata" : "none";
     return video;
   }
 
@@ -281,7 +300,14 @@ function renderWorks(category) {
     worksGallery.appendChild(button);
 
     const video = button.querySelector("video");
-    if (video) video.play().catch(() => {});
+    if (video) {
+      if (lazyVideoObserver) {
+        lazyVideoObserver.observe(video);
+      } else if (video.dataset.src && !video.src) {
+        video.src = video.dataset.src;
+        video.play().catch(() => {});
+      }
+    }
   });
 
   requestAnimationFrame(() => {
