@@ -1,3 +1,9 @@
+/* Keep the return button in document flow on every viewport. */
+.category-view .back-button {
+  position: relative;
+  top: auto;
+}
+
 @media (max-width: 760px) {
   .category-view {
     min-height: auto;
