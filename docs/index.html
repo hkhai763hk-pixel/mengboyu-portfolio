@@ -9,10 +9,18 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
     />
+    <meta name="description" content="孟博羽｜平面与跨境电商视觉设计师作品集，涵盖大促活动 KV、Amazon 全套视觉、品牌与产品视觉及包装/IP/3D网页延展。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="孟博羽 | 平面与跨境电商视觉设计作品集" />
+    <meta property="og:description" content="湖南肆玖科技（HTVRONT）平面设计师｜大促 KV · Amazon 主图/A+ · 品牌视觉 · 包装/IP/3D网页。" />
+    <meta property="og:image" content="commercial-media/01-campaign-kv/03.jpg" />
     <title>孟博羽 | 视觉传达设计作品集</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preload" as="image" href="commercial-media/01-campaign-kv/03.jpg?v=25" media="(min-width: 761px)" />
+    <link rel="preload" as="image" href="commercial-media/01-campaign-kv/04-mobile-hero.jpg?v=25" media="(max-width: 760px)" />
     <link rel="stylesheet" href="./assets/index-DxLSN28y.css">
     <link rel="stylesheet" href="./mobile-fixes.css">
+    <link rel="stylesheet" href="./enhancements.css?v=25">
   </head>
   <body>
     <div class="cursor-light" aria-hidden="true"></div>
@@ -20,24 +28,34 @@
     <div class="site-frame">
       <header class="site-header">
         <div class="header-brand">
-          <a class="logo" href="#top" aria-label="回到首页">孟博羽</a>
+          <a class="logo" href="#top" data-nav-home="#top" aria-label="回到首页">孟博羽</a>
           <div class="header-rotator" aria-label="设计方向">
-            <span class="rotate-box" data-rotating-words="平面,IP,包装,网页,交互,UI">平面</span>
+            <span class="rotate-box" data-rotating-words="平面,电商,品牌,包装,IP,视觉">平面</span>
             <span class="rotate-static">设计</span>
           </div>
         </div>
         <nav class="nav-links" aria-label="主导航">
-          <a href="#works">作品</a>
-          <a href="#about">关于</a>
-          <a href="assets/resume.pdf" target="_blank" rel="noopener">简历</a>
-          <a class="nav-pill" href="#contact">联系我</a>
+          <a href="#works/all" data-open-all>作品</a>
+          <a href="#about" data-nav-home="#about">关于</a>
+          <a href="assets/resume.pdf?v=25" target="_blank" rel="noopener">简历</a>
+          <a class="nav-pill" href="#contact" data-nav-home="#contact">联系我</a>
         </nav>
       </header>
 
       <main id="top">
         <section class="home-view" data-home-view>
-          <section class="showreel" aria-label="首页作品轮播">
+          <!-- 首屏高清轮播（PC 4K 横幅 / 移动端竖版 KV 自动适配） -->
+          <section class="showreel" aria-label="首页作品轮播" data-hero-shell>
             <div class="showreel-stage" data-hero-carousel></div>
+            <button class="hero-arrow-btn hero-prev" type="button" data-hero-prev aria-label="上一张轮播图">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19" /></svg>
+            </button>
+            <button class="hero-arrow-btn hero-next" type="button" data-hero-next aria-label="下一张轮播图">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19" /></svg>
+            </button>
+            <div class="hero-hud">
+              <div class="hero-dots" data-hero-dots aria-label="切换轮播页"></div>
+            </div>
             <a class="work-button" href="#works/all" data-open-all>查看作品</a>
           </section>
 
@@ -50,46 +68,77 @@
             </div>
             <div class="hero-copy">
               <h1 data-scroll-reveal data-proximity data-proximity-radius="145">
-                <span>我将商业需求</span>
-                <span>与视觉表达转化为</span>
-                <span>更容易被看见</span>
-                <span>和传播的设计。</span>
+                <span>Amazon 全套视觉</span>
+                <span>活动主视觉 KV</span>
+                <span>品牌社媒延展</span>
+                <span>AIGC 商业工作流</span>
               </h1>
               <p>
-                孟博羽 / 视觉传达设计。求职方向：平面设计师、电商美工、电商视觉设计师、视觉设计。
+                湖南肆玖科技（HTVRONT）平面设计师 ｜ 熟练 PS / AI / Figma，结合 Seedream、Flow、Nano Banana、ChatGPT、Liblib 等 AIGC 工具实现高质高效交付。
               </p>
             </div>
           </section>
 
+          <!-- 亮点作品（2×2 四大核心板块，零裁切展示） -->
           <section class="highlight-block">
             <div class="section-label">
               <span>亮点作品</span>
             </div>
             <div class="highlight-intro">
-              <h2 data-scroll-reveal data-proximity data-proximity-radius="120">四个方向的代表作品。</h2>
+              <h2 data-scroll-reveal data-proximity data-proximity-radius="120">四个核心板块的代表作品。</h2>
             </div>
             <div class="highlight-grid">
-              <button class="highlight-card" type="button" data-highlight-category="package">
-                <img src="portfolio-media/package/003-package.webp" alt="包装设计作品" />
-                <strong>包装设计</strong>
-              </button>
-              <a class="highlight-card" href="https://hkhai763hk-pixel.github.io/solar-360-panorama/" target="_blank" rel="noreferrer">
-                <img src="portfolio-media/web/001-web-poster.webp" alt="网页设计作品" />
-                <strong>网页设计</strong>
-                <span>查看网页链接</span>
-              </a>
-              <button class="highlight-card" type="button" data-highlight-category="modeling">
-                <img src="portfolio-media/modeling/001-modeling-poster.webp" alt="建模作品" />
-                <strong>建模作品</strong>
-              </button>
-              <button class="highlight-card highlight-card-ip" type="button" data-highlight-category="ip">
-                <span class="ip-mosaic" aria-hidden="true">
-                  <img src="portfolio-media/ip/003-ip.webp" alt="" />
-                  <img src="portfolio-media/ip/004-ip.webp" alt="" />
-                  <img src="portfolio-media/ip/001-ip.webp" alt="" />
-                  <img src="portfolio-media/ip/002-ip.webp" alt="" />
+              <button class="highlight-card" type="button" data-highlight-category="campaign">
+                <span class="highlight-media-single">
+                  <img src="commercial-media/01-campaign-kv/01.jpg" alt="大促与活动 KV 代表作品：DTF 烤箱黑金悬念预告" loading="lazy" decoding="async" />
                 </span>
-                <strong>IP 设计</strong>
+                <span class="highlight-caption">
+                  <strong>大促与活动 KV</strong>
+                  <span>HTVRONT 节日大促 · 新品宣发 · 活动主视觉</span>
+                </span>
+              </button>
+
+              <button class="highlight-card" type="button" data-highlight-category="amazon">
+                <span class="highlight-media-single">
+                  <img src="commercial-media/04-amz-stove/06-cover-16x9.jpg" alt="Amazon 电商视觉代表作品：燃气灶保护垫场景 A+ 主视觉" loading="lazy" decoding="async" />
+                </span>
+                <span class="highlight-caption">
+                  <strong>Amazon 电商视觉</strong>
+                  <span>产品主图 · 卖点附图 · A+ 详情页全套</span>
+                </span>
+              </button>
+
+              <button class="highlight-card" type="button" data-highlight-category="brand">
+                <span class="highlight-media-grid is-duo">
+                  <span class="highlight-tile tile-warm">
+                    <img src="commercial-media/02-poster-brand/01.jpg" alt="HTVRONT Artists 品牌人物海报" loading="lazy" decoding="async" />
+                  </span>
+                  <span class="highlight-tile tile-peach">
+                    <img src="commercial-media/02-poster-brand/03.jpg" alt="IdeaStudio Pro 会员上线 3D 视觉" loading="lazy" decoding="async" />
+                  </span>
+                </span>
+                <span class="highlight-caption">
+                  <strong>品牌与产品视觉</strong>
+                  <span>品牌人物海报 · 软件生态 · 新品推广</span>
+                </span>
+              </button>
+
+              <button class="highlight-card" type="button" data-highlight-category="extended">
+                <span class="highlight-media-grid is-triptych">
+                  <span class="highlight-tile tile-light">
+                    <img src="portfolio-media/package/004-package.webp" alt="三福包装" loading="lazy" decoding="async" />
+                  </span>
+                  <span class="highlight-tile tile-sage">
+                    <img src="portfolio-media/ip/002-ip.webp" alt="瓦猫 IP" loading="lazy" decoding="async" />
+                  </span>
+                  <span class="highlight-tile tile-space">
+                    <img class="tile-img-web" src="portfolio-media/web/001-web-clean.webp" alt="太阳系漫游指南" loading="lazy" decoding="async" />
+                  </span>
+                </span>
+                <span class="highlight-caption">
+                  <strong>品牌延展与多元视觉</strong>
+                  <span>包装 · IP · 文创海报 · UI 网页与三维剪辑</span>
+                </span>
               </button>
             </div>
           </section>
@@ -99,16 +148,16 @@
               <span>设计方向</span>
             </div>
             <div class="tag-grid" aria-label="设计服务场景">
-              <span>IP 设计</span>
-              <span>电商详情页</span>
+              <span>Amazon 视觉</span>
+              <span>大促活动 KV</span>
+              <span>社媒物料</span>
+              <span>品牌海报</span>
               <span>包装文创</span>
-              <span>海报视觉</span>
+              <span>IP 设计</span>
+              <span>AIGC 视觉</span>
               <span>UI 交互</span>
               <span>网页视觉</span>
-              <span>视频剪辑</span>
-              <span>三维建模</span>
-              <span>AI 辅助设计</span>
-              <span>平面设计</span>
+              <span>视频与三维</span>
             </div>
           </section>
 
@@ -119,23 +168,21 @@
               </div>
               <h2 data-scroll-reveal data-proximity data-proximity-radius="110">关于我</h2>
               <p>
-                我是一名视觉传达设计专业的设计学生，正在寻找平面设计、电商美工、电商视觉设计相关岗位。
-                我的作品主要集中在 IP 设计、电商详情页、包装文创、海报视觉、网页视觉和交互方向。
+                我是孟博羽，视觉传达设计专业背景，现就职于湖南肆玖科技（HTVRONT）担任平面设计师，负责 Amazon 全套视觉、海外节日大促 KV、品牌旗舰店与社媒物料落地。
               </p>
               <p>
-                相比单纯做一张好看的图，我更关注作品是否能适应实际使用场景，例如视觉展示、详情页转化、
-                销售氛围和视觉统一。
+                相比单纯做一张好看的图，我更关注实际使用场景与转化逻辑——结合 Figma 多端规范与 AIGC 工作流，兼顾品牌视觉统一与高频高效交付。
               </p>
             </div>
             <div class="skills-list">
-              <span>PS</span>
-              <span>AI</span>
-              <span>AE</span>
-              <span>PR</span>
-              <span>剪映</span>
-              <span>ChatGPT</span>
-              <span>Gemini</span>
-              <span>Codex</span>
+              <span>Photoshop</span>
+              <span>Illustrator</span>
+              <span>Figma</span>
+              <span>Affinity</span>
+              <span>Premiere</span>
+              <span>After Effects</span>
+              <span>Seedream</span>
+              <span>Flow / Liblib</span>
               <span>TouchDesigner</span>
               <span>Blender</span>
             </div>
@@ -149,25 +196,25 @@
             <div class="resume-table">
               <dl>
                 <div>
-                  <dt>求职方向</dt>
-                  <dd>平面设计师 / 电商美工 / 电商视觉设计师</dd>
+                  <dt>意向岗位</dt>
+                  <dd>平面设计师 / 跨境电商视觉设计师 / 品牌视觉设计师</dd>
                 </div>
                 <div>
-                  <dt>专业背景</dt>
-                  <dd>视觉传达设计</dd>
+                  <dt>工作经历</dt>
+                  <dd>湖南肆玖科技（HTVRONT）· 平面设计师（2026.07 - 至今）<br />中国人民解放军火箭军 · 下士（2021.12 - 2024.09）</dd>
                 </div>
                 <div>
-                  <dt>作品方向</dt>
-                  <dd>IP 设计、电商详情页、包装文创、海报视觉、网页视觉、交互设计</dd>
+                  <dt>教育背景</dt>
+                  <dd>湖南第一师范学院 · 视觉传达设计（本科 2027 届）</dd>
                 </div>
                 <div>
                   <dt>工具能力</dt>
-                  <dd>PS / AI / PR / AE / AI 辅助工具 / 网页搭建</dd>
+                  <dd>PS / AI / Figma / Affinity / PR / AE / Seedream、Flow、Nano Banana、ChatGPT、Liblib</dd>
                 </div>
               </dl>
               <div class="resume-actions">
-                <a href="assets/resume.pdf" download="孟博羽_简历.pdf">下载简历</a>
-                <a href="assets/portfolio.pdf">查看作品集 PDF</a>
+                <a href="assets/resume.pdf?v=25" download="孟博羽_简历.pdf">下载简历 PDF</a>
+                <a href="#works/all" data-open-all>浏览全部作品</a>
               </div>
             </div>
           </section>
@@ -175,12 +222,21 @@
           <section id="contact" class="contact-block">
             <div class="contact-lead">
               <h2 data-scroll-reveal data-proximity data-proximity-radius="110">联系我</h2>
-              <p>适合平面设计、电商美工、电商视觉设计师、视觉设计助理相关岗位沟通。</p>
+              <p>欢迎平面设计、跨境电商视觉、品牌视觉设计相关校招岗位沟通（长沙 · 2027 届应届生）。</p>
             </div>
             <address class="contact-links">
-              <a href="mailto:3104758251@qq.com">邮箱：3104758251@qq.com</a>
-              <a href="tel:15520350638">微信 / 手机：15520350638</a>
-              <a href="assets/resume.pdf" target="_blank" rel="noopener">查看简历</a>
+              <a href="mailto:3104758251@qq.com" data-copy="3104758251@qq.com" data-copy-label="邮箱">
+                <span class="contact-value">邮箱：3104758251@qq.com</span>
+                <span class="copy-hint" data-copy-hint>复制</span>
+              </a>
+              <a href="tel:15520350638" data-copy="15520350638" data-copy-label="微信号 / 手机号">
+                <span class="contact-value">微信 / 手机：15520350638</span>
+                <span class="copy-hint" data-copy-hint>复制</span>
+              </a>
+              <a href="assets/resume.pdf?v=25" target="_blank" rel="noopener">
+                <span class="contact-value">查看简历 PDF</span>
+                <span class="copy-hint">↗</span>
+              </a>
             </address>
           </section>
 
@@ -200,24 +256,33 @@
           </button>
           <header class="category-hero">
             <h1 data-category-title>作品</h1>
+            <p class="category-subtitle" data-category-subtitle></p>
           </header>
-          <div class="category-filter" data-category-tabs></div>
+          <div class="category-filter-wrap">
+            <div class="category-filter" data-category-tabs></div>
+          </div>
           <div class="works-gallery" data-works-gallery></div>
         </section>
       </main>
 
       <footer class="site-footer">
-        <a class="logo small" href="#top">孟博羽</a>
+        <a class="logo small" href="#top" data-nav-home="#top">孟博羽</a>
         <span>孟博羽 © 2026 作品集</span>
       </footer>
     </div>
 
     <dialog class="media-dialog" data-media-dialog>
-      <button class="dialog-close" type="button" data-close-media aria-label="关闭作品">×</button>
       <div class="media-dialog-inner" data-media-content></div>
     </dialog>
 
-    <script src="portfolio-data.js"></script>
-    <script src="script.js" defer></script>
+    <dialog class="zoom-lightbox" data-zoom-lightbox>
+      <button class="zoom-close" type="button" data-zoom-close aria-label="关闭大图">×</button>
+      <img class="zoom-img" data-zoom-img alt="" />
+    </dialog>
+
+    <div class="copy-toast" data-copy-toast role="status" aria-live="polite" hidden></div>
+
+    <script src="portfolio-data.js?v=25"></script>
+    <script src="script.js?v=25" defer></script>
   </body>
 </html>
