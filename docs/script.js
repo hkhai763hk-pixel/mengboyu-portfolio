@@ -23,6 +23,8 @@ const copyToast = document.querySelector("[data-copy-toast]");
 const categories = data.categories || [];
 const categoryById = new Map(categories.map(category => [category.id, category]));
 const mobileMediaQuery = window.matchMedia("(max-width: 760px)");
+const finePointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+const isMobileOrTouch = () => mobileMediaQuery.matches || !finePointerQuery.matches;
 
 let activeCategoryId = "all";
 let currentModalCategory = null;
@@ -68,30 +70,38 @@ function showToast(message) {
 }
 
 function mediaElement(item, className = "") {
+  const isDialog = className.includes("dialog-media");
+  const isMobile = mobileMediaQuery.matches;
+
   if (item.type === "video") {
     const video = document.createElement("video");
     video.className = className;
-    if (item.poster) video.poster = item.poster;
-    if (className.includes("dialog-media")) {
+    const posterSrc = isDialog ? item.poster : (item.posterThumb || item.poster);
+    if (posterSrc) video.poster = posterSrc;
+    if (isDialog) {
       video.src = item.src;
-    } else {
+    } else if (!isMobileOrTouch()) {
+      // On desktop, lazy-stream preview videos in viewport; on mobile keep crisp poster to save bandwidth & CPU
       video.dataset.src = item.src;
     }
     video.muted = true;
     video.loop = true;
     video.playsInline = true;
     video.autoplay = false;
-    video.preload = className.includes("dialog-media") ? "metadata" : "none";
+    video.preload = isDialog ? "metadata" : "none";
     return video;
   }
 
   const image = document.createElement("img");
   image.className = className;
-  image.src = item.src;
+  const preferredSrc = isDialog
+    ? (isMobile ? (item.thumb || item.src) : item.src)
+    : (isMobile && item.mobileSrc ? item.mobileSrc : (item.thumb || item.src));
+  image.src = withMediaVer(preferredSrc);
   image.alt = item.title || item.categoryTitle || "设计作品";
-  image.loading = "lazy";
+  image.loading = isDialog ? "eager" : "lazy";
   image.decoding = "async";
-  if (item.width && item.height) {
+  if (item.width && item.height && !(isMobile && item.mobileSrc)) {
     image.width = item.width;
     image.height = item.height;
   }
@@ -129,7 +139,7 @@ function getActiveHeroSlides() {
   return data.heroSlides || [];
 }
 
-const MEDIA_CACHE_VER = "25";
+const MEDIA_CACHE_VER = "26";
 function withMediaVer(src) {
   if (!src || src.includes("?")) return src;
   return `${src}?v=${MEDIA_CACHE_VER}`;
@@ -137,10 +147,12 @@ function withMediaVer(src) {
 
 function preloadHeroNeighbors(slides, index) {
   if (!slides.length) return;
-  [1, 2].forEach(offset => {
+  const offsets = mobileMediaQuery.matches ? [1] : [1, 2];
+  offsets.forEach(offset => {
     const slide = slides[(index + offset) % slides.length];
     if (!slide) return;
     const pre = new Image();
+    pre.decoding = "async";
     pre.src = withMediaVer(slide.src);
   });
 }
@@ -190,7 +202,6 @@ function renderHeroAt(targetIndex, failedCount = 0) {
   const renderToken = ++heroRenderToken;
   const slide = slides[normalized];
   updateHeroHud(slides, normalized);
-  preloadHeroNeighbors(slides, normalized);
 
   const button = document.createElement("button");
   button.className = "hero-work";
@@ -205,6 +216,7 @@ function renderHeroAt(targetIndex, failedCount = 0) {
   media.alt = slide.title;
   media.loading = "eager";
   media.decoding = "async";
+  if ("fetchPriority" in media) media.fetchPriority = "high";
 
   button.setAttribute("aria-label", `查看${slide.title}`);
   button.appendChild(media);
@@ -213,6 +225,11 @@ function renderHeroAt(targetIndex, failedCount = 0) {
   const commit = () => {
     if (renderToken !== heroRenderToken) return;
     heroCarousel.replaceChildren(button);
+    // Defer neighbor preload until after active hero slide paints cleanly
+    const defer = window.requestIdleCallback || (fn => window.setTimeout(fn, 280));
+    defer(() => {
+      if (renderToken === heroRenderToken) preloadHeroNeighbors(slides, normalized);
+    });
   };
 
   if (media.complete && media.naturalWidth > 0) {
@@ -289,6 +306,10 @@ function setupHeroCarousel() {
     buildHeroDots(nextSlides);
     renderHeroAt(0);
     restartHeroTimer();
+    if (categoryView && !categoryView.hidden) {
+      const activeCat = activeCategoryId === "all" ? allWorksCategory() : categoryById.get(activeCategoryId);
+      if (activeCat) renderWorks(activeCat);
+    }
   };
 
   if (mobileMediaQuery.addEventListener) {
@@ -388,7 +409,8 @@ function computeRowSpans(entries) {
 function createWorkCard(item, index, category, spanCols = 2) {
   const button = document.createElement("button");
   const aspectClass = item.aspect ? `is-${item.aspect}` : "is-standard";
-  button.className = `work-item work-${item.type} ${aspectClass} span-${spanCols}`;
+  const mobArtClass = mobileMediaQuery.matches && item.mobileSrc ? " has-mobile-art" : "";
+  button.className = `work-item work-${item.type} ${aspectClass} span-${spanCols}${mobArtClass}`;
   button.type = "button";
   button.style.setProperty("--i", Math.min(index, 8));
   button.dataset.motion = item.motion || category.motion || "all";
@@ -412,10 +434,10 @@ function createWorkCard(item, index, category, spanCols = 2) {
   button.addEventListener("click", () => openMediaAt(category, index));
 
   const video = button.querySelector("video");
-  if (video) {
+  if (video && video.dataset.src) {
     if (lazyVideoObserver) {
       lazyVideoObserver.observe(video);
-    } else if (video.dataset.src && !video.src) {
+    } else if (!video.src) {
       video.src = video.dataset.src;
       video.play().catch(() => {});
     }
@@ -424,10 +446,42 @@ function createWorkCard(item, index, category, spanCols = 2) {
   return button;
 }
 
+function isMobileFullCard(item) {
+  return (
+    item.type === "video" ||
+    item.aspect === "wide" ||
+    item.aspect === "feature" ||
+    item.aspect === "ultra-wide" ||
+    Boolean(item.mobileSrc)
+  );
+}
+
+function computeMobileFullFlags(entries) {
+  const flags = entries.map(({ item }) => isMobileFullCard(item));
+  let i = 0;
+  while (i < entries.length) {
+    if (flags[i]) {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < entries.length && !flags[j]) j++;
+    // If a contiguous run of compact cards has odd count (e.g. 1, 3, 5), promote the first card to full-width lead so every mobile row stays 100% filled
+    if ((j - i) % 2 === 1) {
+      flags[i] = true;
+    }
+    i = j;
+  }
+  return flags;
+}
+
 function renderGridEntries(grid, entries, category) {
   const spans = computeRowSpans(entries);
+  const mobFulls = computeMobileFullFlags(entries);
   entries.forEach(({ item, index }, idx) => {
-    grid.appendChild(createWorkCard(item, index, category, spans[idx]));
+    const card = createWorkCard(item, index, category, spans[idx]);
+    if (mobFulls[idx]) card.classList.add("mob-full");
+    grid.appendChild(card);
   });
 }
 
@@ -648,8 +702,9 @@ function renderModalContent() {
     canvas.className = "media-canvas";
     const stack = document.createElement("div");
     stack.className = "board-stack";
+    const useMobileThumb = mobileMediaQuery.matches;
 
-    item.board.forEach(row => {
+    item.board.forEach((row, rowIdx) => {
       const rowEl = document.createElement("div");
       const isSinglePortrait = row.length === 1 && row[0].ratio < 1;
       rowEl.className = `board-row${row.length >= 3 ? " is-dense-row" : ""}${isSinglePortrait ? " is-single-portrait" : ""}`;
@@ -663,13 +718,13 @@ function renderModalContent() {
         tileBtn.setAttribute("aria-label", tileData.label || workDisplayTitle(item));
 
         const img = document.createElement("img");
-        img.src = tileData.src;
+        img.src = withMediaVer(useMobileThumb && tileData.thumb ? tileData.thumb : tileData.src);
         img.alt = tileData.label || workDisplayTitle(item);
-        img.loading = "eager";
-        img.decoding = "sync";
+        img.loading = rowIdx === 0 ? "eager" : "lazy";
+        img.decoding = "async";
 
         tileBtn.appendChild(img);
-        tileBtn.addEventListener("click", () => openZoom(tileData.src, img.alt));
+        tileBtn.addEventListener("click", () => openZoom(withMediaVer(tileData.src), img.alt));
         rowEl.appendChild(tileBtn);
       });
 
@@ -681,11 +736,12 @@ function renderModalContent() {
     canvas.className = "media-canvas is-single-canvas";
     const img = document.createElement("img");
     img.className = "single-dialog-img";
-    img.src = item.src;
+    const singleSrc = mobileMediaQuery.matches && item.thumb ? item.thumb : item.src;
+    img.src = withMediaVer(singleSrc);
     img.alt = workDisplayTitle(item);
     img.loading = "eager";
-    img.decoding = "sync";
-    img.addEventListener("click", () => openZoom(item.src, img.alt));
+    img.decoding = "async";
+    img.addEventListener("click", () => openZoom(withMediaVer(item.src), img.alt));
     canvas.appendChild(img);
   }
 
@@ -780,15 +836,16 @@ function setupCopyContact() {
   });
 }
 
-/* ==================== ORIGINAL KLEIN-BLUE SIGNATURE MOTIONS ==================== */
+/* ==================== ORIGINAL KLEIN-BLUE SIGNATURE MOTIONS (DESKTOP FINE-POINTER ONLY) ==================== */
 function setupCursor() {
-  if (!cursorLight) return;
+  if (!cursorLight || isMobileOrTouch()) return;
 
   window.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch") return;
     cursorLight.style.left = `${event.clientX}px`;
     cursorLight.style.top = `${event.clientY}px`;
     cursorLight.classList.add("is-visible");
-  });
+  }, { passive: true });
 
   window.addEventListener("pointerleave", () => cursorLight.classList.remove("is-visible"));
 }
@@ -842,15 +899,21 @@ function updateScrollTextReveal() {
 }
 
 function setupTextMotion() {
+  // Completely disable heavy per-character DOM splitting & proximity reflow loops on touch/mobile devices
+  if (isMobileOrTouch()) return;
+
   document.querySelectorAll("[data-scroll-reveal], [data-proximity]").forEach(splitTextNodes);
   updateScrollTextReveal();
-  window.addEventListener("scroll", () => requestAnimationFrame(updateScrollTextReveal), { passive: true });
 
+  const proximityBlocks = Array.from(document.querySelectorAll("[data-proximity]"));
   let pointer = { x: -9999, y: -9999 };
   let frame = 0;
   const update = () => {
     frame = 0;
-    document.querySelectorAll("[data-proximity]").forEach(block => {
+    const vh = window.innerHeight;
+    proximityBlocks.forEach(block => {
+      const br = block.getBoundingClientRect();
+      if (br.bottom < -120 || br.top > vh + 120) return;
       const radius = Number(block.dataset.proximityRadius || 110);
       block.querySelectorAll(".text-char").forEach((char, index) => {
         const rect = char.getBoundingClientRect();
@@ -864,12 +927,12 @@ function setupTextMotion() {
   };
 
   const handleMove = event => {
+    if (event.pointerType === "touch") return;
     pointer = { x: event.clientX, y: event.clientY };
     if (!frame) frame = requestAnimationFrame(update);
   };
 
-  window.addEventListener("pointermove", handleMove);
-  window.addEventListener("mousemove", handleMove);
+  window.addEventListener("pointermove", handleMove, { passive: true });
 }
 
 function setupRotatingWords() {
