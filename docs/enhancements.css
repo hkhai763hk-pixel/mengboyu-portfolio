@@ -1,7 +1,7 @@
-/* Klein-blue edition v27: Apple HIG accessibility (7.5:1 muted contrast, hit targets, focus rings, reduced motion/transparency/contrast) + WWDC fluid motion */
+/* Klein-blue edition v28: unified pure Klein-blue palette, restored signature motions, crisp zero-jump controls & fast mobile WebP */
 
 :root {
-  --muted: #1e4ea8; /* 7.54:1 on #fcfcfa, 7.12:1 on #f4f6f2 (passes WCAG AA/AAA while staying Klein-blue) */
+  --muted: rgba(0, 102, 255, 0.76);
   --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -12,11 +12,11 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Crisp universal keyboard focus ring (Apple HIG accessibility.md > Speech) */
+/* Crisp universal keyboard focus ring */
 a:focus-visible,
 button:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2.5px solid #0047cc;
+  outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
@@ -25,42 +25,25 @@ button:focus-visible,
 .media-icon-btn.is-close:focus-visible,
 .media-external-cta:focus-visible,
 .category-filter button.is-active:focus-visible {
-  outline-color: #0039a6;
+  outline-color: var(--blue);
   box-shadow: 0 0 0 2px var(--paper);
 }
 
-/* Pointer-down tactile press feedback (apple-design-motion §1) */
-.hero-arrow-btn:active,
-.work-button:active,
-.nav-pill:active,
-.back-button:active,
-.media-icon-btn:active:not(:disabled),
-.media-external-cta:active,
-.category-filter button:active,
-.resume-table .resume-actions a:active,
-.contact-links a:active,
-.highlight-card:active,
-.work-item:active,
-.board-tile:active {
-  transform: scale(0.975);
-  transition: transform 90ms ease-out;
-}
-
-/* Context-aware header scroll separation shadow (apple-design-motion §12) */
+/* Context-aware header scroll separation shadow */
 .site-header {
   transition: box-shadow 0.22s var(--spring-ease);
 }
 
 .site-header.is-scrolled {
-  box-shadow: 0 6px 22px rgba(0, 82, 255, 0.065);
+  box-shadow: 0 6px 22px rgba(0, 82, 255, 0.055);
 }
 
-/* Optical tracking for large display headlines & small labels (apple-design-motion §15) */
+/* Optical tracking for large display headlines */
 .hero-copy h1,
 .about-text h2,
 .contact-lead h2,
 .category-hero h1 {
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   font-optical-sizing: auto;
 }
 
@@ -218,15 +201,7 @@ button:focus-visible,
   border: 0;
   background: #0d1016;
   transform: translate3d(0, 0, 0);
-  animation: heroFadeCrisp 0.3s var(--spring-ease) both;
-}
-
-.hero-work.is-dir-next {
-  animation: heroSlideNext 0.3s var(--spring-ease) both;
-}
-
-.hero-work.is-dir-prev {
-  animation: heroSlidePrev 0.3s var(--spring-ease) both;
+  animation: heroFadeCrisp 0.34s ease both;
 }
 
 .hero-work.is-dragging {
@@ -236,7 +211,7 @@ button:focus-visible,
 
 .hero-work.is-snap-back {
   animation: none !important;
-  transition: transform 0.28s var(--spring-ease);
+  transition: transform 0.26s var(--spring-ease);
 }
 
 .hero-work:hover {
@@ -246,32 +221,10 @@ button:focus-visible,
 
 @keyframes heroFadeCrisp {
   0% {
-    opacity: 0.25;
+    opacity: 0.22;
   }
   100% {
     opacity: 1;
-  }
-}
-
-@keyframes heroSlideNext {
-  0% {
-    opacity: 0.3;
-    transform: translate3d(28px, 0, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes heroSlidePrev {
-  0% {
-    opacity: 0.3;
-    transform: translate3d(-28px, 0, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -321,6 +274,10 @@ button:focus-visible,
 .hero-arrow-btn:hover {
   background: var(--blue);
   color: var(--paper);
+}
+
+.hero-arrow-btn:active {
+  transform: translateY(-50%) scale(0.94);
 }
 
 .hero-arrow-btn svg {
@@ -463,6 +420,10 @@ button:focus-visible,
     background: var(--paper);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+
+  .hero-arrow-btn:active {
+    transform: scale(0.94);
   }
 
   .hero-prev {
@@ -723,7 +684,7 @@ button:focus-visible,
   font-weight: 540;
   line-height: 1.45;
   letter-spacing: 0.01em;
-  color: #2450a6;
+  color: rgba(0, 102, 255, 0.76);
 }
 
 @media (max-width: 760px) {
@@ -1807,65 +1768,12 @@ button:focus-visible,
   }
 }
 
-/* 7. System Accessibility Preferences (Apple HIG accessibility.md & apple-design-motion §14) */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  .hero-work,
-  .media-dialog[open],
-  .zoom-lightbox[open] {
-    animation: heroFadeCrisp 0.16s ease both !important;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .site-header,
-  .category-filter-wrap,
-  .hero-arrow-btn,
-  .back-button {
-    background: var(--paper) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  .media-dialog::backdrop,
-  .zoom-lightbox::backdrop {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) and (min-width: 761px) {
-  .hero-dots {
-    background: rgba(12, 18, 32, 0.9) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-}
-
+/* 7. System High-Contrast Enhancement */
 @media (prefers-contrast: more) {
   :root {
-    --blue: #0047cc;
-    --ink: #0047cc;
-    --muted: #143780;
-    --line: 1.5px solid #0047cc;
-  }
-
-  .highlight-card .highlight-caption span {
-    color: #143780;
-  }
-
-  .hero-dot::before {
-    border: 1px solid rgba(0, 71, 204, 0.55);
+    --blue: #0052ff;
+    --ink: #0052ff;
+    --muted: #0044cc;
+    --line: 1.5px solid #0052ff;
   }
 }

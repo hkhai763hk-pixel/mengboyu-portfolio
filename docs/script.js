@@ -49,7 +49,7 @@ let heroPaused = false;
 let heroMode = mobileMediaQuery.matches ? "mobile" : "desktop";
 let toastTimer = 0;
 
-const HERO_INTERVAL_MS = 3800;
+const HERO_INTERVAL_MS = 3200;
 
 const lazyVideoObserver = "IntersectionObserver" in window
   ? new IntersectionObserver(entries => {
@@ -150,7 +150,7 @@ function getActiveHeroSlides() {
   return data.heroSlides || [];
 }
 
-const MEDIA_CACHE_VER = "27";
+const MEDIA_CACHE_VER = "28";
 function withMediaVer(src) {
   if (!src || src.includes("?")) return src;
   return `${src}?v=${MEDIA_CACHE_VER}`;
@@ -218,10 +218,7 @@ function renderHeroAt(targetIndex, failedCount = 0, direction = 0) {
   updateHeroHud(slides, normalized);
 
   const button = document.createElement("button");
-  const dirClass = prefersReducedMotion()
-    ? ""
-    : (direction > 0 ? " is-dir-next" : direction < 0 ? " is-dir-prev" : "");
-  button.className = `hero-work${dirClass}`;
+  button.className = "hero-work";
   button.type = "button";
   button.dataset.category = slide.category;
   if (slide.bg) button.style.background = slide.bg;
@@ -276,9 +273,8 @@ function stepHero(delta) {
 
 function restartHeroTimer() {
   window.clearInterval(heroTimer);
-  if (prefersReducedMotion()) return;
   heroTimer = window.setInterval(() => {
-    if (document.hidden || homeView?.hidden || heroPaused || prefersReducedMotion()) return;
+    if (document.hidden || homeView?.hidden || heroPaused) return;
     renderHeroAt(heroIndex + 1, 0, 1);
   }, HERO_INTERVAL_MS);
 }
@@ -319,7 +315,7 @@ function setupHeroCarousel() {
     heroPaused = false;
     if (el) {
       el.classList.remove("is-dragging");
-      if (snapBack && !prefersReducedMotion()) {
+      if (snapBack) {
         el.classList.add("is-snap-back");
         el.style.transform = "translate3d(0, 0, 0)";
         window.setTimeout(() => {
@@ -1094,8 +1090,8 @@ function updateScrollTextReveal() {
 }
 
 function setupTextMotion() {
-  // Completely disable heavy per-character DOM splitting & proximity reflow loops on touch/mobile or Reduced Motion
-  if (isMobileOrTouch() || prefersReducedMotion()) return;
+  // Keep original desktop letter-proximity wave motion; skip on touch/mobile for 60fps scroll
+  if (isMobileOrTouch()) return;
 
   document.querySelectorAll("[data-scroll-reveal], [data-proximity]").forEach(splitTextNodes);
   updateScrollTextReveal();
@@ -1150,14 +1146,13 @@ function setupRotatingWords() {
 
   render(words[index]);
   window.setInterval(() => {
-    // Pause automatically when hidden, reduced-motion is on, browsing categories, or scrolled past hero
-    if (document.hidden || prefersReducedMotion() || homeView?.hidden || window.scrollY > 420) return;
+    if (document.hidden) return;
     index = (index + 1) % words.length;
     box.classList.remove("is-changing");
     render(words[index]);
     void box.offsetWidth;
     box.classList.add("is-changing");
-  }, 3800);
+  }, 2400);
 }
 
 function setupHeaderScrollDepth() {
