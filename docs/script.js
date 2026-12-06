@@ -24,7 +24,18 @@ const categories = data.categories || [];
 const categoryById = new Map(categories.map(category => [category.id, category]));
 const mobileMediaQuery = window.matchMedia("(max-width: 760px)");
 const finePointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 const isMobileOrTouch = () => mobileMediaQuery.matches || !finePointerQuery.matches;
+const prefersReducedMotion = () => reducedMotionQuery.matches;
+
+/* Apple WWDC fluid physics helpers (apple-design-motion §6 & §9) */
+function projectMomentum(velocityPxPerSec, decel = 0.992) {
+  return (velocityPxPerSec / 1000) * decel / (1 - decel);
+}
+
+function rubberband(offset, dimension, constant = 0.55) {
+  return (offset * dimension * constant) / (dimension + constant * Math.abs(offset));
+}
 
 let activeCategoryId = "all";
 let currentModalCategory = null;
@@ -139,7 +150,7 @@ function getActiveHeroSlides() {
   return data.heroSlides || [];
 }
 
-const MEDIA_CACHE_VER = "26";
+const MEDIA_CACHE_VER = "27";
 function withMediaVer(src) {
   if (!src || src.includes("?")) return src;
   return `${src}?v=${MEDIA_CACHE_VER}`;
@@ -185,14 +196,17 @@ function buildHeroDots(slides) {
     dot.setAttribute("aria-label", `查看第 ${idx + 1} 张：${slide.title}`);
     dot.addEventListener("click", event => {
       event.stopPropagation();
-      renderHeroAt(idx);
+      const dir = idx === heroIndex ? 0 : (idx > heroIndex ? 1 : -1);
+      renderHeroAt(idx, 0, dir);
       restartHeroTimer();
     });
     heroDotsEl.appendChild(dot);
   });
 }
 
-function renderHeroAt(targetIndex, failedCount = 0) {
+let suppressHeroClickUntil = 0;
+
+function renderHeroAt(targetIndex, failedCount = 0, direction = 0) {
   const slides = getActiveHeroSlides();
   if (!heroCarousel || !slides.length) return;
 
@@ -204,7 +218,10 @@ function renderHeroAt(targetIndex, failedCount = 0) {
   updateHeroHud(slides, normalized);
 
   const button = document.createElement("button");
-  button.className = "hero-work";
+  const dirClass = prefersReducedMotion()
+    ? ""
+    : (direction > 0 ? " is-dir-next" : direction < 0 ? " is-dir-prev" : "");
+  button.className = `hero-work${dirClass}`;
   button.type = "button";
   button.dataset.category = slide.category;
   if (slide.bg) button.style.background = slide.bg;
@@ -216,11 +233,19 @@ function renderHeroAt(targetIndex, failedCount = 0) {
   media.alt = slide.title;
   media.loading = "eager";
   media.decoding = "async";
+  media.draggable = false;
   if ("fetchPriority" in media) media.fetchPriority = "high";
 
   button.setAttribute("aria-label", `查看${slide.title}`);
   button.appendChild(media);
-  button.addEventListener("click", () => showCategory(slide.category));
+  button.addEventListener("click", event => {
+    if (performance.now() < suppressHeroClickUntil) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    showCategory(slide.category);
+  });
 
   const commit = () => {
     if (renderToken !== heroRenderToken) return;
@@ -238,22 +263,23 @@ function renderHeroAt(targetIndex, failedCount = 0) {
     media.addEventListener("load", commit, { once: true });
     media.addEventListener("error", () => {
       if (renderToken === heroRenderToken && failedCount < Math.min(slides.length - 1, 3)) {
-        renderHeroAt(normalized + 1, failedCount + 1);
+        renderHeroAt(normalized + 1, failedCount + 1, direction);
       }
     }, { once: true });
   }
 }
 
 function stepHero(delta) {
-  renderHeroAt(heroIndex + delta);
+  renderHeroAt(heroIndex + delta, 0, delta >= 0 ? 1 : -1);
   restartHeroTimer();
 }
 
 function restartHeroTimer() {
   window.clearInterval(heroTimer);
+  if (prefersReducedMotion()) return;
   heroTimer = window.setInterval(() => {
-    if (document.hidden || homeView?.hidden || heroPaused) return;
-    renderHeroAt(heroIndex + 1);
+    if (document.hidden || homeView?.hidden || heroPaused || prefersReducedMotion()) return;
+    renderHeroAt(heroIndex + 1, 0, 1);
   }, HERO_INTERVAL_MS);
 }
 
@@ -283,19 +309,113 @@ function setupHeroCarousel() {
     heroPaused = false;
   });
 
-  // Mobile swipe support on hero stage
-  let touchStartX = 0;
-  heroCarousel?.addEventListener("touchstart", event => {
-    touchStartX = event.touches[0]?.clientX || 0;
-  }, { passive: true });
+  // 1:1 Pointer Events interactive drag with hysteresis, velocity projection & rubber-banding (apple-design-motion §2-§6, §9)
+  let dragState = null;
 
-  heroCarousel?.addEventListener("touchend", event => {
-    const endX = event.changedTouches[0]?.clientX || 0;
-    const diff = endX - touchStartX;
-    if (Math.abs(diff) > 42) {
-      stepHero(diff < 0 ? 1 : -1);
+  const resetHeroDrag = (snapBack = false) => {
+    if (!dragState) return;
+    const { el } = dragState;
+    dragState = null;
+    heroPaused = false;
+    if (el) {
+      el.classList.remove("is-dragging");
+      if (snapBack && !prefersReducedMotion()) {
+        el.classList.add("is-snap-back");
+        el.style.transform = "translate3d(0, 0, 0)";
+        window.setTimeout(() => {
+          el.classList.remove("is-snap-back");
+          el.style.transform = "";
+        }, 290);
+      } else {
+        el.style.transform = "";
+      }
     }
-  }, { passive: true });
+  };
+
+  heroCarousel?.addEventListener("pointerdown", event => {
+    if (event.button && event.button !== 0) return;
+    const activeEl = heroCarousel.querySelector(".hero-work");
+    if (!activeEl) return;
+    heroPaused = true;
+    dragState = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      locked: false,
+      cancelled: false,
+      samples: [{ x: event.clientX, t: performance.now() }],
+      width: heroCarousel.clientWidth || 360,
+      el: activeEl
+    };
+  });
+
+  heroCarousel?.addEventListener("pointermove", event => {
+    if (!dragState || event.pointerId !== dragState.pointerId || dragState.cancelled) return;
+    const dx = event.clientX - dragState.startX;
+    const dy = event.clientY - dragState.startY;
+
+    if (!dragState.locked) {
+      if (Math.hypot(dx, dy) < 10) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        dragState.cancelled = true;
+        heroPaused = false;
+        return;
+      }
+      dragState.locked = true;
+      dragState.el.classList.remove("is-snap-back");
+      dragState.el.classList.add("is-dragging");
+      try {
+        heroCarousel.setPointerCapture(event.pointerId);
+      } catch (_) {}
+    }
+
+    const now = performance.now();
+    dragState.lastX = event.clientX;
+    dragState.samples.push({ x: event.clientX, t: now });
+    while (dragState.samples.length > 5 && now - dragState.samples[0].t > 90) {
+      dragState.samples.shift();
+    }
+
+    // Soft rubberband progression so drag feels fluid and physical
+    const dampedX = rubberband(dx, dragState.width * 0.85, 0.72);
+    dragState.el.style.transform = `translate3d(${dampedX.toFixed(1)}px, 0, 0)`;
+  });
+
+  const finishHeroDrag = event => {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    if (!dragState.locked) {
+      dragState = null;
+      heroPaused = false;
+      return;
+    }
+
+    suppressHeroClickUntil = performance.now() + 320;
+    const dx = dragState.lastX - dragState.startX;
+    const first = dragState.samples[0];
+    const last = dragState.samples[dragState.samples.length - 1];
+    const dt = Math.max(last.t - first.t, 16);
+    const vx = ((last.x - first.x) / dt) * 1000;
+    const projected = dx + projectMomentum(vx, 0.992);
+
+    if (projected < -56) {
+      resetHeroDrag(false);
+      stepHero(1);
+    } else if (projected > 56) {
+      resetHeroDrag(false);
+      stepHero(-1);
+    } else {
+      resetHeroDrag(true);
+      restartHeroTimer();
+    }
+  };
+
+  heroCarousel?.addEventListener("pointerup", finishHeroDrag);
+  heroCarousel?.addEventListener("pointercancel", finishHeroDrag);
+
+  if (reducedMotionQuery.addEventListener) {
+    reducedMotionQuery.addEventListener("change", () => restartHeroTimer());
+  }
 
   // Switch between desktop 4K wide KV and mobile portrait KV on viewport change
   const handleViewportChange = () => {
@@ -628,6 +748,81 @@ function renderModalContent() {
   const topbar = document.createElement("header");
   topbar.className = "media-topbar";
 
+  const grabber = document.createElement("span");
+  grabber.className = "media-grabber";
+  grabber.setAttribute("aria-hidden", "true");
+  topbar.appendChild(grabber);
+
+  // Mobile pull-down-to-dismiss sheet gesture on topbar (modality.md & apple-design-motion §7)
+  let sheetDrag = null;
+  topbar.addEventListener("pointerdown", event => {
+    if (!mobileMediaQuery.matches || event.target.closest("button, a")) return;
+    sheetDrag = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      lastY: event.clientY,
+      samples: [{ y: event.clientY, t: performance.now() }],
+      active: false
+    };
+  });
+  topbar.addEventListener("pointermove", event => {
+    if (!sheetDrag || event.pointerId !== sheetDrag.pointerId) return;
+    const dy = event.clientY - sheetDrag.startY;
+    if (!sheetDrag.active) {
+      if (Math.abs(dy) < 8) return;
+      sheetDrag.active = true;
+      mediaDialog.classList.remove("is-snap-back", "is-dismissing");
+      mediaDialog.classList.add("is-dragging");
+      try { topbar.setPointerCapture(event.pointerId); } catch (_) {}
+    }
+    const now = performance.now();
+    sheetDrag.lastY = event.clientY;
+    sheetDrag.samples.push({ y: event.clientY, t: now });
+    while (sheetDrag.samples.length > 5 && now - sheetDrag.samples[0].t > 90) {
+      sheetDrag.samples.shift();
+    }
+    const offset = dy >= 0 ? dy : rubberband(dy, 220, 0.35);
+    const opacity = dy > 0 ? Math.max(0.55, 1 - dy / 520) : 1;
+    mediaDialog.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+    mediaDialog.style.opacity = opacity.toFixed(3);
+  });
+  const endSheetDrag = event => {
+    if (!sheetDrag || event.pointerId !== sheetDrag.pointerId) return;
+    const wasActive = sheetDrag.active;
+    const dy = sheetDrag.lastY - sheetDrag.startY;
+    const first = sheetDrag.samples[0];
+    const last = sheetDrag.samples[sheetDrag.samples.length - 1];
+    const dt = Math.max(last.t - first.t, 16);
+    const vy = ((last.y - first.y) / dt) * 1000;
+    sheetDrag = null;
+    if (!wasActive) return;
+
+    mediaDialog.classList.remove("is-dragging");
+    const projectedY = dy + projectMomentum(vy, 0.992);
+    if (dy > 0 && projectedY > 95) {
+      mediaDialog.classList.add("is-dismissing");
+      mediaDialog.style.transform = "translate3d(0, 42vh, 0)";
+      mediaDialog.style.opacity = "0";
+      window.setTimeout(() => {
+        mediaDialog.classList.remove("is-dismissing");
+        mediaDialog.style.transform = "";
+        mediaDialog.style.opacity = "";
+        closeMedia();
+      }, 200);
+    } else {
+      mediaDialog.classList.add("is-snap-back");
+      mediaDialog.style.transform = "translate3d(0, 0, 0)";
+      mediaDialog.style.opacity = "1";
+      window.setTimeout(() => {
+        mediaDialog.classList.remove("is-snap-back");
+        mediaDialog.style.transform = "";
+        mediaDialog.style.opacity = "";
+      }, 280);
+    }
+  };
+  topbar.addEventListener("pointerup", endSheetDrag);
+  topbar.addEventListener("pointercancel", endSheetDrag);
+
   const left = document.createElement("div");
   left.className = "media-topbar-left";
 
@@ -899,8 +1094,8 @@ function updateScrollTextReveal() {
 }
 
 function setupTextMotion() {
-  // Completely disable heavy per-character DOM splitting & proximity reflow loops on touch/mobile devices
-  if (isMobileOrTouch()) return;
+  // Completely disable heavy per-character DOM splitting & proximity reflow loops on touch/mobile or Reduced Motion
+  if (isMobileOrTouch() || prefersReducedMotion()) return;
 
   document.querySelectorAll("[data-scroll-reveal], [data-proximity]").forEach(splitTextNodes);
   updateScrollTextReveal();
@@ -948,20 +1143,35 @@ function setupRotatingWords() {
       const span = document.createElement("span");
       span.className = "rotate-char";
       span.style.setProperty("--i", charIndex);
-      span.textContent = char;
+      span.textContent = char === " " ? "\u00A0" : char;
       box.appendChild(span);
     });
   };
 
   render(words[index]);
   window.setInterval(() => {
-    if (document.hidden) return;
+    // Pause automatically when hidden, reduced-motion is on, browsing categories, or scrolled past hero
+    if (document.hidden || prefersReducedMotion() || homeView?.hidden || window.scrollY > 420) return;
     index = (index + 1) % words.length;
     box.classList.remove("is-changing");
     render(words[index]);
     void box.offsetWidth;
     box.classList.add("is-changing");
-  }, 2200);
+  }, 3800);
+}
+
+function setupHeaderScrollDepth() {
+  const header = document.querySelector(".site-header");
+  if (!header) return;
+  let scrolled = false;
+  const sync = () => {
+    const next = window.scrollY > 8;
+    if (next === scrolled) return;
+    scrolled = next;
+    header.classList.toggle("is-scrolled", next);
+  };
+  sync();
+  window.addEventListener("scroll", sync, { passive: true });
 }
 
 function setupRevealObserver() {
@@ -1016,6 +1226,9 @@ mediaDialog?.addEventListener("click", event => {
 });
 mediaDialog?.addEventListener("close", () => {
   closeZoom();
+  mediaDialog.classList.remove("is-dragging", "is-snap-back", "is-dismissing");
+  mediaDialog.style.transform = "";
+  mediaDialog.style.opacity = "";
   mediaContent?.querySelectorAll("video").forEach(video => video.pause());
   document.body.classList.remove("modal-open");
 });
@@ -1040,6 +1253,7 @@ window.addEventListener("keydown", event => {
 });
 
 setupCursor();
+setupHeaderScrollDepth();
 setupRotatingWords();
 setupHeroCarousel();
 setupCopyContact();
